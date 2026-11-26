@@ -205,6 +205,7 @@ export interface Totals {
   orders: number;
   sessions: number;
   clicks: number;
+  impressions: number;
   /** Revenue not attributed to an ad click. See the caveat in the report. */
   organic: number;
   organicShare: number;
@@ -216,6 +217,10 @@ export interface Totals {
   roas: number;
   aov: number;
   cpc: number;
+  /** Clicks per impression, as a percentage. */
+  ctr: number;
+  /** Ad-attributed sales as a share of all sales, as a percentage. */
+  ppcShare: number;
   /** Orders per session. */
   cvr: number;
 }
@@ -229,6 +234,7 @@ export function total(rows: MonthRow[]): Totals {
   const orders = sum(rows, (r) => r.orders);
   const sessions = sum(rows, (r) => r.sessions);
   const clicks = sum(rows, (r) => r.clicks);
+  const impressions = sum(rows, (r) => r.impressions);
   return {
     spend,
     ppcSales,
@@ -237,6 +243,7 @@ export function total(rows: MonthRow[]): Totals {
     orders,
     sessions,
     clicks,
+    impressions,
     organic: gross - ppcSales,
     organicShare: ((gross - ppcSales) / gross) * 100,
     acos: (spend / ppcSales) * 100,
@@ -244,6 +251,8 @@ export function total(rows: MonthRow[]): Totals {
     roas: ppcSales / spend,
     aov: gross / orders,
     cpc: spend / clicks,
+    ctr: (clicks / impressions) * 100,
+    ppcShare: (ppcSales / gross) * 100,
     cvr: (orders / sessions) * 100,
   };
 }

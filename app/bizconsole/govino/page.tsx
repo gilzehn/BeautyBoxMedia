@@ -117,6 +117,74 @@ const METRICS: Metric[] = [
 ];
 
 /**
+ * The advertising funnel, as its own panel. These are deliberately the metrics
+ * the "at a glance" row does NOT carry: that row answers what the brand earned,
+ * this one answers how the advertising behaved to earn it.
+ *
+ * CTR and the ad share of sales are rates already in percent, so they compare
+ * as point moves. ROAS is a ratio and compares relatively.
+ */
+type PpcKey = 'impressions' | 'clicks' | 'ctr' | 'cpc' | 'roas' | 'ppcShare';
+
+interface PpcMetric {
+  key: PpcKey;
+  label: string;
+  unit: 'usd' | 'count' | 'pct' | 'ratio';
+  lowerIsBetter?: boolean;
+  neutral?: boolean;
+  fmt: (n: number) => string;
+  caption: string;
+}
+
+const PPC_METRICS: PpcMetric[] = [
+  {
+    key: 'impressions',
+    label: 'Impressions',
+    unit: 'count',
+    neutral: true,
+    fmt: (n) => num(n),
+    caption: 'Times an ad was shown',
+  },
+  {
+    key: 'clicks',
+    label: 'Clicks',
+    unit: 'count',
+    fmt: (n) => num(n),
+    caption: 'Clicks on an ad',
+  },
+  {
+    key: 'ctr',
+    label: 'CTR',
+    unit: 'pct',
+    fmt: (n) => pct(n, 2),
+    caption: 'Clicks per impression',
+  },
+  {
+    key: 'cpc',
+    label: 'CPC',
+    unit: 'usd',
+    lowerIsBetter: true,
+    fmt: (n) => `$${n.toFixed(2)}`,
+    caption: 'Average cost of a click',
+  },
+  {
+    key: 'roas',
+    label: 'ROAS',
+    unit: 'ratio',
+    fmt: (n) => `${n.toFixed(2)}x`,
+    caption: 'Ad-attributed sales per dollar of spend',
+  },
+  {
+    key: 'ppcShare',
+    label: 'Ad Share of Sales',
+    unit: 'pct',
+    neutral: true,
+    fmt: (n) => pct(n),
+    caption: 'Ad-attributed sales as a share of all sales',
+  },
+];
+
+/**
  * The funded months against the lean ones, for the budget insight. Taken as the
  * top and bottom three by spend rather than a fixed threshold, so the grouping
  * survives a data refresh.
@@ -291,6 +359,33 @@ export default function GovinoReport() {
                       invert={m.lowerIsBetter}
                       neutral={m.neutral}
                       note={m.note?.(SEP_2026, SEP_2025)}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className={styles.section}>
+              <SectionHead title="PPC performance" />
+              <p className={styles.body}>
+                How the advertising behaved in September, against September 2025.
+              </p>
+
+              <div className={styles.scoreGrid}>
+                {PPC_METRICS.map((m) => {
+                  const v = SEP_2026[m.key];
+                  const p = SEP_2025[m.key];
+                  return (
+                    <Score
+                      key={m.key}
+                      label={m.label}
+                      value={m.fmt(v)}
+                      prior={m.fmt(p)}
+                      priorLabel="Sep 2025"
+                      change={m.unit === 'pct' ? v - p : ((v - p) / p) * 100}
+                      unit={m.unit === 'pct' ? 'pts' : 'pct'}
+                      invert={m.lowerIsBetter}
+                      neutral={m.neutral}
                     />
                   );
                 })}
