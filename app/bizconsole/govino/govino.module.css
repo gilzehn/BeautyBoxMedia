@@ -772,3 +772,18 @@
     display: none;
   }
 }
+
+/* Only the sandbox copy renders this: a standing reminder that the figures on
+   screen are under review and are not what the brand has been sent. */
+.stageBanner {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 8px 14px;
+  border: 1px solid var(--g-accent);
+  border-radius: 6px;
+  background: rgba(194, 118, 18, 0.12);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

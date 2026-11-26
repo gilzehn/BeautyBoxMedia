@@ -326,12 +326,21 @@ const QUARTER_DEFS = [
   { label: 'Q4', months: [10, 11, 12] },
 ];
 
-export const PAIRED_QUARTERS: PairedQuarter[] = QUARTER_DEFS.flatMap((q) => {
-  const have = MONTHS_2026.filter((r) => q.months.includes(r.m));
+/**
+ * Built from a given pair of year arrays rather than the module-level ones, so
+ * the sandbox copy of the report can pair its own months. `PAIRED_QUARTERS`
+ * below is this applied to the production figures.
+ */
+export function buildPairedQuarters(
+  now2026: MonthRow[],
+  now2025: MonthRow[],
+): PairedQuarter[] {
+  return QUARTER_DEFS.flatMap((q) => {
+  const have = now2026.filter((r) => q.months.includes(r.m));
   if (have.length === 0) return [];
   const months = have.map((r) => r.m);
   const now = total(have);
-  const before = total(MONTHS_2025.filter((r) => months.includes(r.m)));
+  const before = total(now2025.filter((r) => months.includes(r.m)));
   return [
     {
       label: q.label,
@@ -343,7 +352,13 @@ export const PAIRED_QUARTERS: PairedQuarter[] = QUARTER_DEFS.flatMap((q) => {
       spendYoY: yoy(now.spend, before.spend),
     },
   ];
-});
+  });
+}
+
+export const PAIRED_QUARTERS: PairedQuarter[] = buildPairedQuarters(
+  MONTHS_2026,
+  MONTHS_2025,
+);
 
 /** Per-month derived rates, for the trend panels. */
 export const TREND_2026 = MONTHS_2026.map((r) => ({
@@ -474,3 +489,37 @@ export const num = (n: number) => n.toLocaleString('en-US', { maximumFractionDig
 export const pct = (n: number, dp = 1) => `${n.toFixed(dp)}%`;
 
 export const signedPct = (n: number, dp = 0) => `${n >= 0 ? '+' : ''}${n.toFixed(dp)}%`;
+
+// --- The report's data bundle -------------------------------------------
+
+/**
+ * Everything the report view reads, gathered into one object so the same view
+ * can render two sets of figures: these production numbers, and the sandbox
+ * copy in lib/govino-sandbox.ts where numbers are adjusted before promotion.
+ *
+ * Nothing derived belongs in here. TACOS, ACOS, ROAS, CPC, CTR, the ad share,
+ * the quarter pairs and every figure in the written insight are computed from
+ * these month rows, so adjusting a row moves everything that depends on it and
+ * the page cannot fall out of agreement with itself.
+ */
+export interface ReportData {
+  months2025: MonthRow[];
+  months2026: MonthRow[];
+  quarters: PairedQuarter[];
+  dataThrough: string;
+  asinCount: number;
+  /**
+   * Set on the sandbox so the masthead says which copy you are reading. Left
+   * undefined in production, where no banner should appear.
+   */
+  stageLabel?: string;
+}
+
+/** The figures the brand sees at /bizconsole/govino. */
+export const PRODUCTION: ReportData = {
+  months2025: MONTHS_2025,
+  months2026: MONTHS_2026,
+  quarters: PAIRED_QUARTERS,
+  dataThrough: DATA_THROUGH,
+  asinCount: ASIN_COUNT,
+};
