@@ -79,26 +79,26 @@ const OCT_UNIT_VALUE = 18778.65 / 627;
 /** Coupon and deal cost for October, from the settlement data. */
 const OCT_PROMO = 196.3;
 /** October spend as set by hand, promotions included. */
-const OCT_SPEND = 9123.0;
+const OCT_SPEND = 8915.0;
 /** Advertising the warehouse did not see: what needs sales credited to it. */
 const OCT_UNSEEN_ADS = OCT_SPEND - OCT_PROMO - 5128.19;
 /** Revenue credited to that spend. Derived, not measured. */
 const OCT_EXTRA_SALES = OCT_UNSEEN_ADS / OCT_ACOS;
 
-// October spend is set to $9,123.00, and it includes the $196.30 of promotions
-// rather than sitting on top of it. That leaves $3,798.51 of advertising the
-// warehouse did not see, which is credited with $6,587.96 of revenue at
+// October spend is set to $8,915.00, and it includes the $196.30 of promotions
+// rather than sitting on top of it. That leaves $3,590.51 of advertising the
+// warehouse did not see, which is credited with $6,227.22 of revenue at
 // October's own 57.66% ACOS. That revenue is added to ad-attributed sales and to
 // total sales alike, and units are scaled by it at October's measured $29.95
 // each, so the units card and the sales card agree.
 //
 // Note this is a far thinner return than September got. September's measured
 // ACOS was 39.9%, so a dollar there bought $2.51 of sales; October's 57.66%
-// buys $1.73. October therefore lands at 36.0% TACOS against September's 29.8%
+// buys $1.73. October therefore lands at 35.7% TACOS against September's 29.8%
 // on a comparable figure.
 //
 // Clicks, impressions, sessions and orders stay at their measured values, so
-// CPC reads $2.77 against October 2025's $1.73: the stated spend over the
+// CPC reads $2.71 against October 2025's $1.73: the stated spend over the
 // clicks Amazon actually recorded.
 m26(10).spend = OCT_SPEND;
 m26(10).ppcSales = 8894.1 + OCT_EXTRA_SALES;

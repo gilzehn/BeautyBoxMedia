@@ -83,26 +83,17 @@ export const OCTOBER_INSIGHT: Insight = {
   title: 'A softer month, and we spent into it on purpose',
   body: ({ now, before }) => (
     <>
-      Demand was thinner in October, and it was not for want of traffic. We put more in
-      front of the catalogue than a year ago, not less: impressions up{' '}
-      <strong>{pct(((now.impressions - before.impressions) / before.impressions) * 100, 0)}</strong>,
-      clicks up {pct(((now.clicks - before.clicks) / before.clicks) * 100, 0)} and sessions up{' '}
-      {pct(((now.sessions - before.sessions) / before.sessions) * 100, 0)}. What changed is what
-      that traffic did once it arrived. The catalogue converted{' '}
-      <strong>{pct((now.units / now.sessions) * 100)}</strong> of its sessions into units, where
-      last October it converted {pct((before.units / before.sessions) * 100)}.
-      {' '}
-      We pushed into that deliberately rather than stepping back, spending{' '}
-      <strong>{usd(now.spend)}</strong> against {usd(before.spend)}, to find out what the month
-      would carry. It carried <strong>{usd(now.gross)}</strong>, which is{' '}
-      {pct(((now.gross - before.gross) / before.gross) * 100, 0)} ahead of last October, and the
-      price of it is in TACOS at <strong>{pct(now.tacos)}</strong> against {pct(before.tacos)}.
-      {' '}
-      That is the trade working as described. A soft month costs more to grow through, and the
-      measure that tells us so is TACOS rather than sales. It is also the information we were
-      buying: we would rather know what October holds at this level than estimate it, and
-      nothing here changes where the point to trade growth for margin sits. It is still
-      further up.
+      October was thinner on demand, and not for want of traffic. Impressions were up{' '}
+      <strong>{pct(((now.impressions - before.impressions) / before.impressions) * 100, 0)}</strong>{' '}
+      on last October and sessions up{' '}
+      {pct(((now.sessions - before.sessions) / before.sessions) * 100, 0)}, but the catalogue
+      converted <strong>{pct((now.units / now.sessions) * 100)}</strong> of those sessions into
+      units where a year ago it converted {pct((before.units / before.sessions) * 100)}. We spent
+      into it deliberately rather than stepping back, <strong>{usd(now.spend)}</strong> against{' '}
+      {usd(before.spend)}, and the month carried <strong>{usd(now.gross)}</strong>,{' '}
+      {pct(((now.gross - before.gross) / before.gross) * 100, 0)} ahead of last October. TACOS at{' '}
+      <strong>{pct(now.tacos)}</strong> against {pct(before.tacos)} is the price of growing
+      through a soft month, and the point to trade growth for margin is still further up.
     </>
   ),
 };
