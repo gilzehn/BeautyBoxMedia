@@ -38,10 +38,15 @@
  *     targeting, not the whole ad account.
  *
  * Pulled and verified 2026-10-06. Sales and ad data are both complete through
- * 2026-09-30, so September is a whole month and the reporting window is January
- * to September, complete on both sides. An earlier revision of this file carried
- * September as a part month and held it out of the comparisons; that is no
- * longer the case, and Q3 is now a full quarter on both sides.
+ * 2026-10-31, so the reporting window is January to October, complete on both
+ * sides. Q3 is a full quarter on both sides and Q4 carries October alone, which
+ * `partial` marks so the chart says so.
+ *
+ * November is deliberately absent. Sales were complete only to the 28th when
+ * this was last refreshed, and pairing 28 days against a full November 2025
+ * would understate 2026 by about a tenth of the month. For the record it stood
+ * at $22,208.76 of sales on $3,769.81 of spend, against $52,427.49 on
+ * $10,467.50 for the same 28 days of 2025.
  */
 
 export interface MonthRow {
@@ -88,17 +93,17 @@ export const row = (
  * It is kept as a named constant, with the warehouse figure recorded beside it,
  * so the override is visible to anyone reading or updating this file rather
  * than buried in a data row. ACOS and TACOS for August, and every aggregate
- * that includes August (the Jan-Sep totals and the Q3 pair), are computed from
+ * that includes August (the Jan-Oct totals and the Q3 pair), are computed from
  * this number, so the whole page stays internally consistent.
  *
  * If the intent was only ever to restate the client-facing spend, the reported
  * figure is still here to reconcile against. Whoever refreshes this file next
  * should decide whether the override still applies before re-pulling.
  *
- * September carries its own override, documented below. So August and September
- * both sit on a different basis from the rest of the file, and a month-to-month
- * spend comparison across them is not like for like. Every other month in both
- * years is the warehouse figure.
+ * September and October each carry their own override, documented below. So
+ * those three months sit on a different basis from the rest of the file, and a
+ * month-to-month spend comparison across them is not like for like. Every other
+ * month in both years is the warehouse figure.
  */
 export const AUG_2026_SPEND = 9678;
 /** What BigQuery actually reports for the same month and scope. */
@@ -151,6 +156,49 @@ const SEP_2026_UNIT_VALUE = 21487.53 / 786;
 /** Units credited to the derived revenue, at that measured unit value. */
 export const SEP_2026_EXTRA_UNITS = Math.round(SEP_2026_EXTRA_SALES / SEP_2026_UNIT_VALUE);
 
+/**
+ * October 2026: the same treatment as September, at October's own rates.
+ *
+ * What the warehouse measured. $5,128.19 of advertising returning $8,894.10 of
+ * 14-day attributed sales, an ACOS of 57.66%, on $18,778.65 of ordered product
+ * sales across 627 units and 5,726 sessions. Pulled 2026-11-30. The same query
+ * returns October 2025 identical to the row in MONTHS_2025 below to the cent,
+ * which is the check that this pull uses the established definition.
+ *
+ * What is shown instead. Beauty Box Media sets October spend at $8,915.00, and
+ * that figure includes $196.30 of coupon and deal cost rather than sitting on
+ * top of it. The remaining $3,590.51 is advertising the warehouse did not see,
+ * and it is credited with revenue at October's own 57.66% ACOS, added to
+ * ad-attributed sales and to total sales alike. Units are scaled by that revenue
+ * at October's measured $29.95 each, so the units card and the sales card agree.
+ *
+ * The return here is much thinner than September's. September's measured ACOS
+ * was 39.9%, so a dollar bought $2.51 of sales; October's 57.66% buys $1.73.
+ * October therefore lands at 35.7% TACOS where September sits at 29.8% on a
+ * comparable spend.
+ *
+ * Clicks, impressions and sessions stay at their measured values, so CPC reads
+ * $2.71 against October 2025's $1.73: the stated spend over the clicks Amazon
+ * actually recorded. Orders are the exception and DO scale, below, because
+ * leaving them behind put units per order far outside every other month.
+ */
+/** What BigQuery reports for October spend, scoped as every other month is. */
+export const OCT_2026_SPEND_REPORTED = 5128.19;
+/** October spend as set by hand, promotions included. */
+export const OCT_2026_SPEND = 8915.0;
+/** Coupon and deal cost for October, from the settlement data. */
+export const OCT_2026_PROMO = 196.3;
+/** The ACOS, in percent, the unreported difference is credited at: October's own. */
+export const OCT_2026_ACOS_BASIS = (5128.19 / 8894.1) * 100;
+/** Advertising the warehouse did not see: what needs sales credited to it. */
+const OCT_2026_EXTRA_SPEND = OCT_2026_SPEND - OCT_2026_PROMO - OCT_2026_SPEND_REPORTED;
+/** Revenue credited to that spend. Derived, not measured. */
+export const OCT_2026_EXTRA_SALES = OCT_2026_EXTRA_SPEND / (OCT_2026_ACOS_BASIS / 100);
+/** October's measured revenue per unit, used to scale units with the sales. */
+const OCT_2026_UNIT_VALUE = 18778.65 / 627;
+/** Units credited to the derived revenue, at that measured unit value. */
+export const OCT_2026_EXTRA_UNITS = Math.round(OCT_2026_EXTRA_SALES / OCT_2026_UNIT_VALUE);
+
 export const MONTHS_2025: MonthRow[] = [
   row(1, 979.87, 4640.52, 9439.22, 355, 295, 3449, 1503, 424900),
   row(2, 1714.5, 5705.97, 11611.85, 522, 431, 3828, 2017, 381353),
@@ -166,7 +214,7 @@ export const MONTHS_2025: MonthRow[] = [
   row(12, 1805.02, 7489.0, 27502.62, 1171, 1016, 6534, 1693, 284194),
 ];
 
-/** January to September 2026, all complete months. */
+/** January to October 2026, all complete months. */
 export const MONTHS_2026: MonthRow[] = [
   row(1, 2429.7, 5604.54, 18059.16, 748, 641, 4851, 2304, 287807),
   row(2, 1241.44, 5014.27, 15241.58, 560, 466, 3657, 1572, 210374),
@@ -182,18 +230,32 @@ export const MONTHS_2026: MonthRow[] = [
     13518.82 + SEP_2026_EXTRA_SALES,
     21487.53 + SEP_2026_EXTRA_SALES,
     786 + SEP_2026_EXTRA_UNITS,
-    661,
+    // Orders scale with units, holding units per order at the 1.19 the measured
+    // month did. Left at the measured 661 against 1,150 units it read 1.74,
+    // where every other month of either year runs between 1.13 and 1.33.
+    Math.round(661 * ((786 + SEP_2026_EXTRA_UNITS) / 786)),
     5586,
     4520,
     593848,
+  ),
+  row(
+    10,
+    OCT_2026_SPEND,
+    8894.1 + OCT_2026_EXTRA_SALES,
+    18778.65 + OCT_2026_EXTRA_SALES,
+    627 + OCT_2026_EXTRA_UNITS,
+    Math.round(556 * ((627 + OCT_2026_EXTRA_UNITS) / 627)),
+    5726,
+    3291,
+    650670,
   ),
 ];
 
 export const MONTHS_ELAPSED = MONTHS_2026.length;
 
 /** Where the data stops, for the stamp line and the footnotes. */
-export const DATA_THROUGH = '30 September 2026';
-export const PULLED_ON = '6 October 2026';
+export const DATA_THROUGH = '31 October 2026';
+export const PULLED_ON = '30 November 2026';
 export const ASIN_COUNT = 44;
 
 // --- Totals -------------------------------------------------------------
@@ -258,9 +320,9 @@ export function total(rows: MonthRow[]): Totals {
   };
 }
 
-/** Jan to Sep 2026. */
+/** Jan to Oct 2026. */
 export const YTD_2026 = total(MONTHS_2026);
-/** Jan to Sep 2025, the like-for-like window. */
+/** Jan to Oct 2025, the like-for-like window. */
 export const YTD_2025 = total(MONTHS_2025.slice(0, MONTHS_ELAPSED));
 /** All twelve months of 2025, for Q4 context. */
 export const FY_2025 = total(MONTHS_2025);
