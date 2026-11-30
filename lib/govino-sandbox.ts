@@ -28,9 +28,9 @@
 import {
   MONTHS_2025,
   MONTHS_2026,
-  DATA_THROUGH,
   ASIN_COUNT,
   buildPairedQuarters,
+  row,
   type MonthRow,
   type ReportData,
 } from './govino';
@@ -59,9 +59,36 @@ const m25 = (month: number): MonthRow => {
 //   m26(10).spend = 12_500;        // October spend per the agency figure
 //   m26(9).clicks = 7_800;         // clicks to match the stated September spend
 //
-// Nothing is adjusted yet: the sandbox currently matches production exactly.
+// --- October 2026 ---
+//
+// Pulled 2026-11-30, scoped and defined exactly as every other month: spend is
+// Sponsored Products + Sponsored Display cost, ad sales are their 14-day click
+// attribution, and gross is ordered product sales across the govino ASINs.
+// October is complete, so it goes in whole and with no override: $5,128.19 of
+// spend is what the warehouse reports.
+//
+// The same query returns October 2025 identical to the production row already
+// in lib/govino.ts to the cent, which is the check that this pull matches the
+// established definition rather than a new one.
+months2026.push(row(10, 5128.19, 8894.10, 18778.65, 627, 556, 5726, 3291, 650670));
 
-// (no adjustments)
+// Promotions folded into October spend. $196.30 of coupon and deal cost, taken
+// from the settlement data on the govino SKUs, on top of the $5,128.19 of
+// advertising above.
+//
+// October only. Every other month, and October 2025, stay on advertising alone,
+// so October's cost ratios sit on a slightly wider basis than the months either
+// side of them. For reference, the same promotional cost runs $129 to $706 a
+// month across 2026 and $150 in October 2025.
+m26(10).spend = 5128.19 + 196.30;
+
+// November is deliberately NOT here. Sales are complete only to the 28th, and
+// pairing 28 days against a full November 2025 would understate 2026 by about
+// a tenth of the month. It goes in once the month closes. For the record,
+// November 1-28 stands at $22,208.76 of sales on $3,769.81 of spend, against
+// $52,427.49 on $10,467.50 for the same 28 days of 2025.
+
+const dataThrough = '31 October 2026';
 
 // --- Assembled ----------------------------------------------------------
 
@@ -69,7 +96,7 @@ export const SANDBOX: ReportData = {
   months2025,
   months2026,
   quarters: buildPairedQuarters(months2026, months2025),
-  dataThrough: DATA_THROUGH,
+  dataThrough,
   asinCount: ASIN_COUNT,
   stageLabel: 'Sandbox',
 };

@@ -64,7 +64,8 @@ export interface MonthRow {
 
 const L = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const row = (
+/** Exported so the sandbox can append a month while figures are staged. */
+export const row = (
   m: number,
   spend: number,
   ppcSales: number,
@@ -344,7 +345,10 @@ export function buildPairedQuarters(
   return [
     {
       label: q.label,
-      span: `${L[months[0] - 1]}-${L[months[months.length - 1] - 1]}`,
+      span:
+        months.length === 1
+          ? L[months[0] - 1]
+          : `${L[months[0] - 1]}-${L[months[months.length - 1] - 1]}`,
       partial: have.length < q.months.length,
       now,
       before,

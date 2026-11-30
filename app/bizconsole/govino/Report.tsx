@@ -315,6 +315,11 @@ export default function Report({ data }: { data: ReportData }) {
   const lean = total(bySpend.slice(-3));
   const jul = total(inMonths(months2026, [7]));
   const julSep = total(inMonths(months2026, [7, 8, 9]));
+  // The insight's sentence names July to September explicitly, so it reads
+  // September rather than whatever the latest month happens to be. Without
+  // this, adding October would leave the prose saying one thing and the
+  // figures measuring another.
+  const sep = total(inMonths(months2026, [9]));
 
   const partialQ = quarters.find((q) => q.partial);
   // The card should name what is actually drawn, not what it can draw.
@@ -505,18 +510,18 @@ export default function Report({ data }: { data: ReportData }) {
                   <strong>{usd(julSep.spend)}</strong> across the three months, stepping
                   down as we went: spend came down{' '}
                   <strong>
-                    {pct(Math.abs(((now.spend - jul.spend) / jul.spend) * 100), 0)}
+                    {pct(Math.abs(((sep.spend - jul.spend) / jul.spend) * 100), 0)}
                   </strong>{' '}
                   and sales followed{' '}
                   <strong>
-                    {pct(Math.abs(((now.gross - jul.gross) / jul.gross) * 100), 0)}
+                    {pct(Math.abs(((sep.gross - jul.gross) / jul.gross) * 100), 0)}
                   </strong>{' '}
-                  down with it, to {usd(now.gross)}. Budget still sets the ceiling, because the brand is
+                  down with it, to {usd(sep.gross)}. Budget still sets the ceiling, because the brand is
                   not yet big enough for organic to hold the rank on its own. We do not yet know
                   exactly what it takes to reach <strong>$80,000 to $100,000</strong> a month.
                   That is the work, and the only way to find it is to fund, read the result and
                   adjust. Better profitability is there and we will take it, but the moment to
-                  pull back is at that level, not at {usd(now.gross)}, where it only locks
+                  pull back is at that level, not at {usd(sep.gross)}, where it only locks
                   in the smaller number.
                 </p>
               </div>
