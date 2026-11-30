@@ -105,6 +105,25 @@ m26(10).ppcSales = 8894.1 + OCT_EXTRA_SALES;
 m26(10).gross = 18778.65 + OCT_EXTRA_SALES;
 m26(10).units = 627 + Math.round(OCT_EXTRA_SALES / OCT_UNIT_VALUE);
 
+// --- Orders, scaled to follow units ---
+//
+// Both September and October carry units raised for derived revenue, but their
+// orders were left at the measured figure. That left September at 1.74 units
+// per order and October at 1.50, where every other month of either year runs
+// between 1.13 and 1.33. Nothing on the page reads orders today, so no card was
+// wrong, but the rows did not hang together and an orders or AOV card would
+// have exposed it.
+//
+// Orders are therefore scaled by the same factor units were, which holds units
+// per order at whatever the measured month actually did. October's is written
+// against its live units, so it follows automatically if the October spend is
+// changed again.
+//
+// September: 661 measured orders on 786 measured units, now 1,150 units.
+// October:   556 measured orders on 627 measured units.
+m26(9).orders = Math.round(661 * (m26(9).units / 786));
+m26(10).orders = Math.round(556 * (m26(10).units / 627));
+
 // November is deliberately NOT here. Sales are complete only to the 28th, and
 // pairing 28 days against a full November 2025 would understate 2026 by about
 // a tenth of the month. It goes in once the month closes. For the record,
