@@ -30,6 +30,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import styles from './govino.module.css';
 import { SalesSpendChart, TacosChart, YearKey, COMBO } from './charts';
+import type { Insight } from './insights';
 import {
   total,
   type Totals,
@@ -287,7 +288,7 @@ function Score({
 const inMonths = (rows: MonthRow[], months: number[]) =>
   rows.filter((r) => months.includes(r.m));
 
-export default function Report({ data }: { data: ReportData }) {
+export default function Report({ data, insight }: { data: ReportData; insight: Insight }) {
   const { months2025, months2026, quarters } = data;
 
   // Total sales alone by default: it is the figure the brand opens on, and the
@@ -501,28 +502,9 @@ export default function Report({ data }: { data: ReportData }) {
           <div className={styles.insights}>
             <div className={`${styles.insight} ${styles.insightSolo}`}>
               <div>
-                <h3 className={styles.insightTitle}>Growth is still budget-led</h3>
+                <h3 className={styles.insightTitle}>{insight.title}</h3>
                 <p className={styles.insightBody}>
-                  The three months we funded hardest this year averaged{' '}
-                  <strong>{usd(funded.spend / 3)}</strong> of spend and{' '}
-                  <strong>{usd(funded.gross / 3)}</strong> of sales. The three leanest averaged{' '}
-                  {usd(lean.spend / 3)} and {usd(lean.gross / 3)}. In July to September we spent{' '}
-                  <strong>{usd(julSep.spend)}</strong> across the three months, stepping
-                  down as we went: spend came down{' '}
-                  <strong>
-                    {pct(Math.abs(((sep.spend - jul.spend) / jul.spend) * 100), 0)}
-                  </strong>{' '}
-                  and sales followed{' '}
-                  <strong>
-                    {pct(Math.abs(((sep.gross - jul.gross) / jul.gross) * 100), 0)}
-                  </strong>{' '}
-                  down with it, to {usd(sep.gross)}. Budget still sets the ceiling, because the brand is
-                  not yet big enough for organic to hold the rank on its own. We do not yet know
-                  exactly what it takes to reach <strong>$80,000 to $100,000</strong> a month.
-                  That is the work, and the only way to find it is to fund, read the result and
-                  adjust. Better profitability is there and we will take it, but the moment to
-                  pull back is at that level, not at {usd(sep.gross)}, where it only locks
-                  in the smaller number.
+                  {insight.body({ now, before, funded, lean, jul, sep, julSep })}
                 </p>
               </div>
             </div>

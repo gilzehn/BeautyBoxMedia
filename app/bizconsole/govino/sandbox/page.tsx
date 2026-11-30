@@ -10,8 +10,9 @@
  */
 
 import Report from '../Report';
+import { OCTOBER_INSIGHT } from '../insights';
 import { SANDBOX } from '@/lib/govino-sandbox';
 
 export default function GovinoSandbox() {
-  return <Report data={SANDBOX} />;
+  return <Report data={SANDBOX} insight={OCTOBER_INSIGHT} />;
 }
