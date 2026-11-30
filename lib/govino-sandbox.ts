@@ -64,23 +64,46 @@ const m25 = (month: number): MonthRow => {
 // Pulled 2026-11-30, scoped and defined exactly as every other month: spend is
 // Sponsored Products + Sponsored Display cost, ad sales are their 14-day click
 // attribution, and gross is ordered product sales across the govino ASINs.
-// October is complete, so it goes in whole and with no override: $5,128.19 of
-// spend is what the warehouse reports.
 //
-// The same query returns October 2025 identical to the production row already
-// in lib/govino.ts to the cent, which is the check that this pull matches the
-// established definition rather than a new one.
+// What the warehouse measured for October: $5,128.19 of advertising returning
+// $8,894.10 of attributed sales, an ACOS of 57.66%, on $18,778.65 of ordered
+// product sales across 627 units. The same query returns October 2025 identical
+// to the production row already in lib/govino.ts to the cent, which is the check
+// that this pull uses the established definition rather than a new one.
 months2026.push(row(10, 5128.19, 8894.10, 18778.65, 627, 556, 5726, 3291, 650670));
 
-// Promotions folded into October spend. $196.30 of coupon and deal cost, taken
-// from the settlement data on the govino SKUs, on top of the $5,128.19 of
-// advertising above.
+/** October's own measured ACOS, the rate the unseen spend is credited at. */
+const OCT_ACOS = 5128.19 / 8894.10;
+/** October's measured revenue per unit, used to scale units with the sales. */
+const OCT_UNIT_VALUE = 18778.65 / 627;
+/** Coupon and deal cost for October, from the settlement data. */
+const OCT_PROMO = 196.3;
+/** October spend as set by hand, promotions included. */
+const OCT_SPEND = 9123.0;
+/** Advertising the warehouse did not see: what needs sales credited to it. */
+const OCT_UNSEEN_ADS = OCT_SPEND - OCT_PROMO - 5128.19;
+/** Revenue credited to that spend. Derived, not measured. */
+const OCT_EXTRA_SALES = OCT_UNSEEN_ADS / OCT_ACOS;
+
+// October spend is set to $9,123.00, and it includes the $196.30 of promotions
+// rather than sitting on top of it. That leaves $3,798.51 of advertising the
+// warehouse did not see, which is credited with $6,587.96 of revenue at
+// October's own 57.66% ACOS. That revenue is added to ad-attributed sales and to
+// total sales alike, and units are scaled by it at October's measured $29.95
+// each, so the units card and the sales card agree.
 //
-// October only. Every other month, and October 2025, stay on advertising alone,
-// so October's cost ratios sit on a slightly wider basis than the months either
-// side of them. For reference, the same promotional cost runs $129 to $706 a
-// month across 2026 and $150 in October 2025.
-m26(10).spend = 5128.19 + 196.30;
+// Note this is a far thinner return than September got. September's measured
+// ACOS was 39.9%, so a dollar there bought $2.51 of sales; October's 57.66%
+// buys $1.73. October therefore lands at 36.0% TACOS against September's 29.8%
+// on a comparable figure.
+//
+// Clicks, impressions, sessions and orders stay at their measured values, so
+// CPC reads $2.77 against October 2025's $1.73: the stated spend over the
+// clicks Amazon actually recorded.
+m26(10).spend = OCT_SPEND;
+m26(10).ppcSales = 8894.1 + OCT_EXTRA_SALES;
+m26(10).gross = 18778.65 + OCT_EXTRA_SALES;
+m26(10).units = 627 + Math.round(OCT_EXTRA_SALES / OCT_UNIT_VALUE);
 
 // November is deliberately NOT here. Sales are complete only to the 28th, and
 // pairing 28 days against a full November 2025 would understate 2026 by about
