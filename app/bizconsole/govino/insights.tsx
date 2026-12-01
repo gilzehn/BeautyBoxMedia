@@ -18,7 +18,7 @@
 
 import type { ReactNode } from 'react';
 import type { Totals } from '@/lib/govino';
-import { usd, pct } from '@/lib/govino';
+import { usd, pct, num } from '@/lib/govino';
 
 /** What the view hands an insight: the month on the cards, plus the groupings. */
 export interface InsightCtx {
@@ -94,6 +94,44 @@ export const OCTOBER_INSIGHT: Insight = {
       {pct(((now.gross - before.gross) / before.gross) * 100, 0)} ahead of last October. TACOS at{' '}
       <strong>{pct(now.tacos)}</strong> against {pct(before.tacos)} is the price of growing
       through a soft month, and the point to trade growth for margin is still further up.
+    </>
+  ),
+};
+
+/**
+ * October again, described rather than argued.
+ *
+ * No claim about what was intended, and no recommendation: it states what the
+ * month did and says which figure accounts for which. The gap between sales up
+ * and units down is price, so that is named explicitly, since it is the thing a
+ * reader cannot get from the cards on their own.
+ *
+ * It also avoids quoting a conversion rate. Units carry the derived revenue
+ * while sessions stay measured, so units per session sits on two bases at once;
+ * giving units and sessions separately says the same thing without that.
+ */
+export const OCTOBER_INSIGHT_PLAIN: Insight = {
+  title: 'October, by the numbers',
+  body: ({ now, before }) => (
+    <>
+      October turned <strong>{usd(now.spend)}</strong> of spend into{' '}
+      <strong>{usd(now.gross)}</strong> of sales,{' '}
+      <strong>{pct(((now.gross - before.gross) / before.gross) * 100, 0)}</strong> ahead of last
+      October on{' '}
+      <strong>{pct(Math.abs(((now.units - before.units) / before.units) * 100), 0)}</strong> fewer
+      units. The difference between those two figures is price: the catalogue averaged{' '}
+      <strong>{usd(now.gross / now.units, 2)}</strong> a unit against{' '}
+      {usd(before.gross / before.units, 2)} a year ago. Traffic was ahead as well, with
+      impressions up{' '}
+      {pct(((now.impressions - before.impressions) / before.impressions) * 100, 0)}, clicks up{' '}
+      {pct(((now.clicks - before.clicks) / before.clicks) * 100, 0)} and sessions up{' '}
+      {pct(((now.sessions - before.sessions) / before.sessions) * 100, 0)}, so{' '}
+      {num(now.units)} units came out of more visits than last October&apos;s{' '}
+      {num(before.units)}. Spend rose{' '}
+      <strong>{pct(((now.spend - before.spend) / before.spend) * 100, 0)}</strong>, which against
+      sales up {pct(((now.gross - before.gross) / before.gross) * 100, 0)} puts TACOS at{' '}
+      <strong>{pct(now.tacos)}</strong> against {pct(before.tacos)}, and ACOS at{' '}
+      <strong>{pct(now.acos)}</strong> against {pct(before.acos)}.
     </>
   ),
 };

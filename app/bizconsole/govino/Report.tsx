@@ -288,7 +288,20 @@ function Score({
 const inMonths = (rows: MonthRow[], months: number[]) =>
   rows.filter((r) => months.includes(r.m));
 
-export default function Report({ data, insight }: { data: ReportData; insight: Insight }) {
+export default function Report({
+  data,
+  insight,
+  /**
+   * The advertising funnel panel. Defaults on, and the sandbox turns it off so
+   * removing it can be reviewed before it reaches the brand-facing report. Once
+   * that is promoted, the section and this flag both go.
+   */
+  showPpc = true,
+}: {
+  data: ReportData;
+  insight: Insight;
+  showPpc?: boolean;
+}) {
   const { months2025, months2026, quarters } = data;
 
   // Total sales alone by default: it is the figure the brand opens on, and the
@@ -402,32 +415,34 @@ export default function Report({ data, insight }: { data: ReportData; insight: I
               </div>
             </section>
 
-            <section className={styles.section}>
-              <SectionHead title="PPC performance" />
-              <p className={styles.body}>
-                How the advertising behaved in {latestName}, against {latestName} 2025.
-              </p>
+            {showPpc && (
+              <section className={styles.section}>
+                <SectionHead title="PPC performance" />
+                <p className={styles.body}>
+                  How the advertising behaved in {latestName}, against {latestName} 2025.
+                </p>
 
-              <div className={styles.scoreGrid}>
-                {PPC_METRICS.map((m) => {
-                  const v = now[m.key];
-                  const p = before[m.key];
-                  return (
-                    <Score
-                      key={m.key}
-                      label={m.label}
-                      value={m.fmt(v)}
-                      prior={m.fmt(p)}
-                      priorLabel={priorLabel}
-                      change={m.unit === 'pct' ? v - p : ((v - p) / p) * 100}
-                      unit={m.unit === 'pct' ? 'pts' : 'pct'}
-                      invert={m.lowerIsBetter}
-                      neutral={m.neutral}
-                    />
-                  );
-                })}
-              </div>
-            </section>
+                <div className={styles.scoreGrid}>
+                  {PPC_METRICS.map((m) => {
+                    const v = now[m.key];
+                    const p = before[m.key];
+                    return (
+                      <Score
+                        key={m.key}
+                        label={m.label}
+                        value={m.fmt(v)}
+                        prior={m.fmt(p)}
+                        priorLabel={priorLabel}
+                        change={m.unit === 'pct' ? v - p : ((v - p) / p) * 100}
+                        unit={m.unit === 'pct' ? 'pts' : 'pct'}
+                        invert={m.lowerIsBetter}
+                        neutral={m.neutral}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             <section className={styles.section}>
               <SectionHead title="By quarter, 2026 against 2025" />
