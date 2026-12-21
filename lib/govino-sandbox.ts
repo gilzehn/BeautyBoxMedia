@@ -30,7 +30,6 @@
 import {
   MONTHS_2025,
   MONTHS_2026,
-  DATA_THROUGH,
   ASIN_COUNT,
   buildPairedQuarters,
   row,
@@ -63,16 +62,33 @@ const m25 = (month: number): MonthRow => {
 //   m26(11).clicks = 7_800;                 // clicks to match it
 //   months2026.push(row(11, /* ... */));    // a month production does not have
 //
-// Nothing is adjusted: October was promoted into lib/govino.ts on 2026-11-30,
-// so the sandbox currently matches production exactly.
+// --- November 2026 ---
 //
-// Next up is November, once the month closes. Through the 28th it stood at
-// $22,208.76 of sales on $3,769.81 of spend, 752 units, 7,755 sessions, 4,605
-// clicks and 932,907 impressions, against $52,427.49 on $10,467.50 for the same
-// 28 days of 2025. Its promotional cost was $223.81 so far, if that is to be
-// folded into spend the way October's $196.30 was.
+// Pulled 2026-12-21, the month complete and scoped exactly as every other one.
+// The warehouse measured $3,933.93 of advertising returning $10,253.37 of
+// 14-day attributed sales, on $23,636.32 of ordered product sales across 807
+// units, 8,157 sessions, 4,787 clicks and 954,647 impressions. November 2025
+// comes back identical to the row in MONTHS_2025 to the cent, which is the
+// check that this pull uses the established definition.
+//
+// Promotions are folded into spend as October's were: $396.64 of coupon and
+// deal cost, taking November spend to $4,330.57. No sales are credited against
+// it, because no advertising is unaccounted for here; unlike August, September
+// and October this row carries no hand-set spend figure yet.
+months2026.push(
+  row(11, 3933.93 + 396.64, 10253.37, 23636.32, 807, 724, 8157, 4787, 954647),
+);
 
-// (no adjustments)
+// Against November 2025 that reads: sales down 57%, units down 69%, spend down
+// 60%, sessions down 47%. It is the steepest month of the year, and it is the
+// month that carried Black Friday in 2025.
+//
+// December is not here either. Sales run only to the 19th; through that date it
+// stood at $18,142.73 on $1,023.08 of spend and 618 units, against $20,125.64
+// on $1,281.85 and 895 units for the same 19 days of 2025, so sales are holding
+// far better than November's did. Its promotional cost is $267.51 so far.
+
+const dataThrough = '30 November 2026';
 
 // --- Assembled ----------------------------------------------------------
 
@@ -80,7 +96,7 @@ export const SANDBOX: ReportData = {
   months2025,
   months2026,
   quarters: buildPairedQuarters(months2026, months2025),
-  dataThrough: DATA_THROUGH,
+  dataThrough,
   asinCount: ASIN_COUNT,
   stageLabel: 'Sandbox',
 };

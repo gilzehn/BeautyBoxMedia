@@ -36,6 +36,8 @@ export interface InsightCtx {
   sep: Totals;
   /** July to September together. */
   julSep: Totals;
+  /** The month the scorecards are showing, spelled out, e.g. "November". */
+  monthName: string;
 }
 
 export interface Insight {
@@ -99,39 +101,56 @@ export const OCTOBER_INSIGHT: Insight = {
 };
 
 /**
- * October again, described rather than argued.
+ * Any month, described rather than argued.
  *
  * No claim about what was intended, and no recommendation: it states what the
  * month did and says which figure accounts for which. The gap between sales up
  * and units down is price, so that is named explicitly, since it is the thing a
  * reader cannot get from the cards on their own.
  *
- * It also avoids quoting a conversion rate. Units carry the derived revenue
- * while sessions stay measured, so units per session sits on two bases at once;
- * giving units and sessions separately says the same thing without that.
+ * It also avoids quoting a conversion rate. Where a month carries units raised
+ * for derived revenue, units per session would sit on two bases at once, since
+ * sessions stay measured; giving units and sessions separately says the same
+ * thing without that.
+ *
+ * The month is taken from the data rather than written in, so this serves
+ * whichever month the scorecards are showing and does not need replacing each
+ * time one is added.
  */
-export const OCTOBER_INSIGHT_PLAIN: Insight = {
-  title: 'October, by the numbers',
-  body: ({ now, before }) => (
+/**
+ * "up 11%" or "down 31%", never "up -31%".
+ *
+ * The earlier draft of this insight wrote the direction into the prose and let
+ * signedPct supply the number, which read correctly only while every measure
+ * happened to be rising. November fell on all of them and it rendered
+ * "impressions up -31%". Direction is therefore taken from the sign here.
+ */
+const move = (now: number, before: number, dp = 0) => {
+  const d = ((now - before) / before) * 100;
+  return `${d >= 0 ? 'up' : 'down'} ${pct(Math.abs(d), dp)}`;
+};
+
+/** "11% more" / "31% fewer", for counts. */
+const moreFewer = (now: number, before: number) =>
+  `${pct(Math.abs(((now - before) / before) * 100), 0)} ${now >= before ? 'more' : 'fewer'}`;
+
+export const MONTH_IN_NUMBERS: Insight = {
+  title: 'The month in numbers',
+  body: ({ now, before, monthName }) => (
     <>
-      October turned <strong>{usd(now.spend)}</strong> of spend into{' '}
+      {monthName} turned <strong>{usd(now.spend)}</strong> of spend into{' '}
       <strong>{usd(now.gross)}</strong> of sales,{' '}
-      <strong>{pct(((now.gross - before.gross) / before.gross) * 100, 0)}</strong> ahead of last
-      October on{' '}
-      <strong>{pct(Math.abs(((now.units - before.units) / before.units) * 100), 0)}</strong> fewer
-      units. The difference between those two figures is price: the catalogue averaged{' '}
-      <strong>{usd(now.gross / now.units, 2)}</strong> a unit against{' '}
-      {usd(before.gross / before.units, 2)} a year ago. Traffic was ahead as well, with
-      impressions up{' '}
-      {pct(((now.impressions - before.impressions) / before.impressions) * 100, 0)}, clicks up{' '}
-      {pct(((now.clicks - before.clicks) / before.clicks) * 100, 0)} and sessions up{' '}
-      {pct(((now.sessions - before.sessions) / before.sessions) * 100, 0)}, so{' '}
-      {num(now.units)} units came out of more visits than last October&apos;s{' '}
-      {num(before.units)}. Spend rose{' '}
-      <strong>{pct(((now.spend - before.spend) / before.spend) * 100, 0)}</strong>, which against
-      sales up {pct(((now.gross - before.gross) / before.gross) * 100, 0)} puts TACOS at{' '}
-      <strong>{pct(now.tacos)}</strong> against {pct(before.tacos)}, and ACOS at{' '}
-      <strong>{pct(now.acos)}</strong> against {pct(before.acos)}.
+      <strong>{move(now.gross, before.gross)}</strong> against last {monthName}, on{' '}
+      <strong>{moreFewer(now.units, before.units)}</strong> units. Part of the gap between those
+      two is price: the catalogue averaged <strong>{usd(now.gross / now.units, 2)}</strong> a unit
+      against {usd(before.gross / before.units, 2)} a year ago. Traffic ran impressions{' '}
+      {move(now.impressions, before.impressions)}, clicks {move(now.clicks, before.clicks)} and
+      sessions {move(now.sessions, before.sessions)}, turning into {num(now.units)} units against{' '}
+      {num(before.units)}. Spend was{' '}
+      <strong>{move(now.spend, before.spend)}</strong>, which against sales{' '}
+      {move(now.gross, before.gross)} puts TACOS at <strong>{pct(now.tacos)}</strong> against{' '}
+      {pct(before.tacos)}, and ACOS at <strong>{pct(now.acos)}</strong> against{' '}
+      {pct(before.acos)}.
     </>
   ),
 };

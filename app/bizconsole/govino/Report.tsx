@@ -519,7 +519,7 @@ export default function Report({
               <div>
                 <h3 className={styles.insightTitle}>{insight.title}</h3>
                 <p className={styles.insightBody}>
-                  {insight.body({ now, before, funded, lean, jul, sep, julSep })}
+                  {insight.body({ now, before, funded, lean, jul, sep, julSep, monthName: latestName })}
                 </p>
               </div>
             </div>
