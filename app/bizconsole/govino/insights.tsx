@@ -158,9 +158,15 @@ export const MONTH_IN_NUMBERS: Insight = {
 /**
  * A month run for margin rather than volume.
  *
- * No year-on-year movement at all: the figures stand on their own, and the only
- * thing set against last year is the average unit price, because the catalogue
- * genuinely sold at a different level and that is worth saying.
+ * It accounts for the month being down without quantifying by how much: no
+ * movement figures anywhere, on sales, units, spend or traffic. The two reasons
+ * carry it instead, that the month was funded for margin rather than pushed,
+ * and that the catalogue is selling at a different price than it was a year
+ * ago. Price is the one thing set against last year, because the gap is real
+ * and it is what makes the unit count fall faster than the revenue.
+ *
+ * TACOS and ACOS stay, as the evidence for the profitability claim rather than
+ * as a comparison; they are given on their own, not against last year.
  *
  * Note the scorecards above it still carry their year-on-year deltas, so the
  * page as a whole does compare even though this paragraph does not.
@@ -169,13 +175,13 @@ export const PROFITABILITY_MONTH: Insight = {
   title: 'A month run for profitability',
   body: ({ now, before, monthName }) => (
     <>
-      {monthName} was run for profitability rather than a significant push.{' '}
-      <strong>{usd(now.spend)}</strong> of spend returned{' '}
-      <strong>{usd(now.gross)}</strong> of sales across {num(now.units)} units, holding TACOS at{' '}
-      <strong>{pct(now.tacos)}</strong> and ACOS at <strong>{pct(now.acos)}</strong>. Pricing sat
-      at a different level too: the catalogue averaged{' '}
-      <strong>{usd(now.gross / now.units, 2)}</strong> a unit, against{' '}
-      {usd(before.gross / before.units, 2)} a year ago.
+      {monthName} was run for profitability rather than a significant push, so there was less
+      weight behind the month than there was a year ago. Price accounts for much of the rest:
+      the catalogue averaged <strong>{usd(now.gross / now.units, 2)}</strong> a unit, against{' '}
+      {usd(before.gross / before.units, 2)} last {monthName}, so revenue is coming from fewer
+      units at a higher price rather than volume at a lower one. The trade shows in the
+      efficiency, with TACOS at <strong>{pct(now.tacos)}</strong> and ACOS at{' '}
+      <strong>{pct(now.acos)}</strong>.
     </>
   ),
 };
