@@ -10,9 +10,9 @@
  */
 
 import Report from '../Report';
-import { MONTH_IN_NUMBERS } from '../insights';
+import { PROFITABILITY_MONTH } from '../insights';
 import { SANDBOX } from '@/lib/govino-sandbox';
 
 export default function GovinoSandbox() {
-  return <Report data={SANDBOX} insight={MONTH_IN_NUMBERS} />;
+  return <Report data={SANDBOX} insight={PROFITABILITY_MONTH} />;
 }

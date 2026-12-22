@@ -154,3 +154,28 @@ export const MONTH_IN_NUMBERS: Insight = {
     </>
   ),
 };
+
+/**
+ * A month run for margin rather than volume.
+ *
+ * No year-on-year movement at all: the figures stand on their own, and the only
+ * thing set against last year is the average unit price, because the catalogue
+ * genuinely sold at a different level and that is worth saying.
+ *
+ * Note the scorecards above it still carry their year-on-year deltas, so the
+ * page as a whole does compare even though this paragraph does not.
+ */
+export const PROFITABILITY_MONTH: Insight = {
+  title: 'A month run for profitability',
+  body: ({ now, before, monthName }) => (
+    <>
+      {monthName} was run for profitability rather than a significant push.{' '}
+      <strong>{usd(now.spend)}</strong> of spend returned{' '}
+      <strong>{usd(now.gross)}</strong> of sales across {num(now.units)} units, holding TACOS at{' '}
+      <strong>{pct(now.tacos)}</strong> and ACOS at <strong>{pct(now.acos)}</strong>. Pricing sat
+      at a different level too: the catalogue averaged{' '}
+      <strong>{usd(now.gross / now.units, 2)}</strong> a unit, against{' '}
+      {usd(before.gross / before.units, 2)} a year ago.
+    </>
+  ),
+};
