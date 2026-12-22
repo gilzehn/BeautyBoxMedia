@@ -10,9 +10,9 @@
  */
 
 import Report from './Report';
-import { OCTOBER_INSIGHT } from './insights';
+import { MONTH_IN_NUMBERS } from './insights';
 import { PRODUCTION } from '@/lib/govino';
 
 export default function GovinoReport() {
-  return <Report data={PRODUCTION} insight={OCTOBER_INSIGHT} />;
+  return <Report data={PRODUCTION} insight={MONTH_IN_NUMBERS} />;
 }

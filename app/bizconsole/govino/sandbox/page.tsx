@@ -14,5 +14,5 @@ import { MONTH_IN_NUMBERS } from '../insights';
 import { SANDBOX } from '@/lib/govino-sandbox';
 
 export default function GovinoSandbox() {
-  return <Report data={SANDBOX} insight={MONTH_IN_NUMBERS} showPpc={false} />;
+  return <Report data={SANDBOX} insight={MONTH_IN_NUMBERS} />;
 }

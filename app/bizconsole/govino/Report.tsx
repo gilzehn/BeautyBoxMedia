@@ -132,74 +132,6 @@ const METRICS: Metric[] = [
 ];
 
 /**
- * The advertising funnel, as its own panel. These are deliberately the metrics
- * the "at a glance" row does NOT carry: that row answers what the brand earned,
- * this one answers how the advertising behaved to earn it.
- *
- * CTR and the ad share of sales are rates already in percent, so they compare
- * as point moves. ROAS is a ratio and compares relatively.
- */
-type PpcKey = 'impressions' | 'clicks' | 'ctr' | 'cpc' | 'roas' | 'ppcShare';
-
-interface PpcMetric {
-  key: PpcKey;
-  label: string;
-  unit: 'usd' | 'count' | 'pct' | 'ratio';
-  lowerIsBetter?: boolean;
-  neutral?: boolean;
-  fmt: (n: number) => string;
-  caption: string;
-}
-
-const PPC_METRICS: PpcMetric[] = [
-  {
-    key: 'impressions',
-    label: 'Impressions',
-    unit: 'count',
-    neutral: true,
-    fmt: (n) => num(n),
-    caption: 'Times an ad was shown',
-  },
-  {
-    key: 'clicks',
-    label: 'Clicks',
-    unit: 'count',
-    fmt: (n) => num(n),
-    caption: 'Clicks on an ad',
-  },
-  {
-    key: 'ctr',
-    label: 'CTR',
-    unit: 'pct',
-    fmt: (n) => pct(n, 2),
-    caption: 'Clicks per impression',
-  },
-  {
-    key: 'cpc',
-    label: 'CPC',
-    unit: 'usd',
-    lowerIsBetter: true,
-    fmt: (n) => `$${n.toFixed(2)}`,
-    caption: 'Average cost of a click',
-  },
-  {
-    key: 'roas',
-    label: 'ROAS',
-    unit: 'ratio',
-    fmt: (n) => `${n.toFixed(2)}x`,
-    caption: 'Ad-attributed sales per dollar of spend',
-  },
-  {
-    key: 'ppcShare',
-    label: 'Ad Share of Sales',
-    unit: 'pct',
-    neutral: true,
-    fmt: (n) => pct(n),
-    caption: 'Ad-attributed sales as a share of all sales',
-  },
-];
-
-/**
  * What the chart carries: sales as bars, spend and TACOS as lines. Kept apart
  * from METRICS because the scorecards show six figures and the chart shows
  * three — they answer different questions and should not be forced to agree.
@@ -288,20 +220,7 @@ function Score({
 const inMonths = (rows: MonthRow[], months: number[]) =>
   rows.filter((r) => months.includes(r.m));
 
-export default function Report({
-  data,
-  insight,
-  /**
-   * The advertising funnel panel. Defaults on, and the sandbox turns it off so
-   * removing it can be reviewed before it reaches the brand-facing report. Once
-   * that is promoted, the section and this flag both go.
-   */
-  showPpc = true,
-}: {
-  data: ReportData;
-  insight: Insight;
-  showPpc?: boolean;
-}) {
+export default function Report({ data, insight }: { data: ReportData; insight: Insight }) {
   const { months2025, months2026, quarters } = data;
 
   // Total sales alone by default: it is the figure the brand opens on, and the
@@ -414,35 +333,6 @@ export default function Report({
                 })}
               </div>
             </section>
-
-            {showPpc && (
-              <section className={styles.section}>
-                <SectionHead title="PPC performance" />
-                <p className={styles.body}>
-                  How the advertising behaved in {latestName}, against {latestName} 2025.
-                </p>
-
-                <div className={styles.scoreGrid}>
-                  {PPC_METRICS.map((m) => {
-                    const v = now[m.key];
-                    const p = before[m.key];
-                    return (
-                      <Score
-                        key={m.key}
-                        label={m.label}
-                        value={m.fmt(v)}
-                        prior={m.fmt(p)}
-                        priorLabel={priorLabel}
-                        change={m.unit === 'pct' ? v - p : ((v - p) / p) * 100}
-                        unit={m.unit === 'pct' ? 'pts' : 'pct'}
-                        invert={m.lowerIsBetter}
-                        neutral={m.neutral}
-                      />
-                    );
-                  })}
-                </div>
-              </section>
-            )}
 
             <section className={styles.section}>
               <SectionHead title="By quarter, 2026 against 2025" />
