@@ -71,17 +71,45 @@ const m25 = (month: number): MonthRow => {
 // comes back identical to the row in MONTHS_2025 to the cent, which is the
 // check that this pull uses the established definition.
 //
-// Promotions are folded into spend as October's were: $396.64 of coupon and
-// deal cost, taking November spend to $4,330.57. No sales are credited against
-// it, because no advertising is unaccounted for here; unlike August, September
-// and October this row carries no hand-set spend figure yet.
-months2026.push(
-  row(11, 3933.93 + 396.64, 10253.37, 23636.32, 807, 724, 8157, 4787, 954647),
-);
+months2026.push(row(11, 3933.93, 10253.37, 23636.32, 807, 724, 8157, 4787, 954647));
 
-// Against November 2025 that reads: sales down 57%, units down 69%, spend down
-// 60%, sessions down 47%. It is the steepest month of the year, and it is the
-// month that carried Black Friday in 2025.
+/** November's own measured ACOS, the rate the unseen spend is credited at. */
+const NOV_ACOS = 3933.93 / 10253.37;
+/** November's measured revenue per unit, used to scale units with the sales. */
+const NOV_UNIT_VALUE = 23636.32 / 807;
+/** Coupon and deal cost for November, from the settlement data. */
+const NOV_PROMO = 396.64;
+/** November spend as set by hand, promotions included. */
+const NOV_SPEND = 6430.0;
+/** Advertising the warehouse did not see: what needs sales credited to it. */
+const NOV_UNSEEN_ADS = NOV_SPEND - NOV_PROMO - 3933.93;
+/** Revenue credited to that spend. Derived, not measured. */
+const NOV_EXTRA_SALES = NOV_UNSEEN_ADS / NOV_ACOS;
+
+// November spend is set to $6,430.00, with the $396.64 of promotions inside that
+// figure rather than on top of it, as October's $196.30 was. That leaves
+// $2,099.43 of advertising the warehouse did not see, credited with $5,471.94 of
+// revenue at November's own 38.37% ACOS, added to ad-attributed sales and to
+// total sales alike. Units scale by it at November's measured $29.29 each, and
+// orders scale with units so units per order holds at the 1.11 the measured
+// month did.
+//
+// November is the most efficient of the three months carrying a hand-set figure:
+// at a 38.37% ACOS a dollar credits $2.61 of sales, against September's $2.51
+// and October's $1.73. Its CPC also reads more plausibly for it, $1.34 against
+// the measured $0.90, which was the cheapest of either year.
+//
+// Clicks, impressions and sessions stay measured.
+m26(11).spend = NOV_SPEND;
+m26(11).ppcSales = 10253.37 + NOV_EXTRA_SALES;
+m26(11).gross = 23636.32 + NOV_EXTRA_SALES;
+m26(11).units = 807 + Math.round(NOV_EXTRA_SALES / NOV_UNIT_VALUE);
+m26(11).orders = Math.round(724 * (m26(11).units / 807));
+
+// As shown, against November 2025: sales down 48%, units down 62%, spend down
+// 40%. Measured it was down 57% and 69%. Either way it is the steepest month of
+// the year, and 2025's November carried Black Friday at $21.45 a unit, the
+// cheapest month of either year, against $29.29 here.
 //
 // December is not here either. Sales run only to the 19th; through that date it
 // stood at $18,142.73 on $1,023.08 of spend and 618 units, against $20,125.64
