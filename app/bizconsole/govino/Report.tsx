@@ -218,9 +218,10 @@ function Score({
 
 /**
  * How many months the "at a glance" tab strip offers, counted back from the
- * latest complete one.
+ * latest complete one. They are laid out newest first, so the month the report
+ * opens on is the one the eye lands on.
  */
-const MONTH_TABS = 3;
+const MONTH_TABS = 2;
 
 /** Months 7 to 9 by calendar number, so the quarter does not drift as rows are added. */
 const inMonths = (rows: MonthRow[], months: number[]) =>
@@ -235,14 +236,14 @@ export default function Report({ data, insight }: { data: ReportData; insight: I
   const toggle = (k: 'sales' | 'spend' | 'tacos') =>
     setShown((prev) => ({ ...prev, [k]: !prev[k] }));
 
-  // The scorecards open on the latest complete month, with the months either
-  // side of it a tab away: the brand reads this on a call and asks for the
-  // month before as often as the current one. Three keeps that within reach
-  // without the strip becoming a row of eleven, and the window is taken off the
-  // end of the data so a promoted month moves it along on its own.
-  const tabMonths = months2026.slice(-MONTH_TABS);
-  const [tabIdx, setTabIdx] = useState(tabMonths.length - 1);
-  const selected = tabMonths[tabIdx] ?? tabMonths[tabMonths.length - 1];
+  // The scorecards open on the latest complete month, with the month before it
+  // a tab away: the brand reads this on a call and asks for last month as often
+  // as the current one. The window is taken off the end of the data and then
+  // reversed, so the latest sits first and a promoted month moves the strip
+  // along on its own.
+  const tabMonths = months2026.slice(-MONTH_TABS).reverse();
+  const [tabIdx, setTabIdx] = useState(0);
+  const selected = tabMonths[tabIdx] ?? tabMonths[0];
 
   // Prior year matched on calendar month rather than array position, so the
   // comparison holds whichever tab is open.
