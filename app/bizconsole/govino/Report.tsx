@@ -216,6 +216,12 @@ function Score({
   );
 }
 
+/**
+ * How many months the "at a glance" tab strip offers, counted back from the
+ * latest complete one.
+ */
+const MONTH_TABS = 3;
+
 /** Months 7 to 9 by calendar number, so the quarter does not drift as rows are added. */
 const inMonths = (rows: MonthRow[], months: number[]) =>
   rows.filter((r) => months.includes(r.m));
@@ -229,13 +235,31 @@ export default function Report({ data, insight }: { data: ReportData; insight: I
   const toggle = (k: 'sales' | 'spend' | 'tacos') =>
     setShown((prev) => ({ ...prev, [k]: !prev[k] }));
 
-  // The scorecards are fixed to the latest complete month and its counterpart
-  // in the prior year, matched on calendar month rather than array position.
-  const latest = months2026[months2026.length - 1];
-  const prior = months2025.find((r) => r.m === latest.m) ?? months2025[months2025.length - 1];
-  const now = total([latest]);
+  // The scorecards open on the latest complete month, with the months either
+  // side of it a tab away: the brand reads this on a call and asks for the
+  // month before as often as the current one. Three keeps that within reach
+  // without the strip becoming a row of eleven, and the window is taken off the
+  // end of the data so a promoted month moves it along on its own.
+  const tabMonths = months2026.slice(-MONTH_TABS);
+  const [tabIdx, setTabIdx] = useState(tabMonths.length - 1);
+  const selected = tabMonths[tabIdx] ?? tabMonths[tabMonths.length - 1];
+
+  // Prior year matched on calendar month rather than array position, so the
+  // comparison holds whichever tab is open.
+  const priorOf = (r: MonthRow) =>
+    months2025.find((p) => p.m === r.m) ?? months2025[months2025.length - 1];
+  const prior = priorOf(selected);
+  const now = total([selected]);
   const before = total([prior]);
 
+  // The report's range and its written insight stay anchored to the latest
+  // complete month whatever tab is open. The insight reads one month and names
+  // it in the prose, and November's reading of the month is not October's.
+  const latest = months2026[months2026.length - 1];
+  const latestNow = total([latest]);
+  const latestBefore = total([priorOf(latest)]);
+
+  const selectedName = MONTH_LONG[selected.m - 1];
   const latestName = MONTH_LONG[latest.m - 1];
   const firstName = MONTH_LONG[months2026[0].m - 1];
   const priorLabel = `${prior.label} 2025`;
@@ -307,9 +331,31 @@ export default function Report({ data, insight }: { data: ReportData; insight: I
         </header>
 
             <section className={styles.section}>
-              <SectionHead title={`${latestName} 2026 at a glance`} />
+              <div
+                className={`${styles.tabs} ${styles.tabsInline}`}
+                role="tablist"
+                aria-label="Month"
+              >
+                {tabMonths.map((m, i) => (
+                  <button
+                    key={m.m}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === tabIdx}
+                    className={`${styles.tab} ${i === tabIdx ? styles.tabActive : ''}`}
+                    onClick={() => setTabIdx(i)}
+                  >
+                    {MONTH_LONG[m.m - 1]} 2026
+                  </button>
+                ))}
+              </div>
+
+              <SectionHead title={`${selectedName} 2026 at a glance`} />
+
               <p className={styles.body}>
-                The latest complete month, against {latestName} 2025.
+                {selected.m === latest.m
+                  ? `The latest complete month, against ${selectedName} 2025.`
+                  : `${selectedName} 2026, against ${selectedName} 2025.`}
               </p>
 
               <div className={styles.scoreGrid}>
@@ -409,7 +455,16 @@ export default function Report({ data, insight }: { data: ReportData; insight: I
               <div>
                 <h3 className={styles.insightTitle}>{insight.title}</h3>
                 <p className={styles.insightBody}>
-                  {insight.body({ now, before, funded, lean, jul, sep, julSep, monthName: latestName })}
+                  {insight.body({
+                    now: latestNow,
+                    before: latestBefore,
+                    funded,
+                    lean,
+                    jul,
+                    sep,
+                    julSep,
+                    monthName: latestName,
+                  })}
                 </p>
               </div>
             </div>
